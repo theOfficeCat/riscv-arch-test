@@ -8,7 +8,7 @@
 # MARCH: rv32i_zicsr
 ##### END_TEST_CONFIG #####
 
-#define SIGUPD_COUNT 71
+#define SIGUPD_COUNT 85
 #include "riscv_arch_test.h"
 
 // Each trap contributes mcause, mepc relative to the expected PC, mtval, and
@@ -99,7 +99,43 @@ lhu_misaligned:
 after_lhu_misaligned:
   RVTEST_SIGUPD(x2, x5, x4, s4, lhu_misaligned, unchanged_rd_str)
 
+  LA(s6, subword_store_word)
+  LI(t1, 0xaa)
+  sb t1, 1(s6)
+  lw t2, 0(s6)
+  RVTEST_SIGUPD(x2, x5, x4, t2, after_lhu_misaligned, partial_store_str)
+  LI(t1, 0xbbcc)
+  sh t1, 2(s6)
+  lw t2, 0(s6)
+  RVTEST_SIGUPD(x2, x5, x4, t2, after_lhu_misaligned, partial_store_str)
+
+  LI(t1, 0x76543210)
+  LI(t2, 0x9876)
+  LI(t3, 0xfe)
+  sw t1, 0(s6)
+  sh t2, 2(s6)
+  sb t3, 2(s6)
+  lw t4, 0(s6)
+  RVTEST_SIGUPD(x2, x5, x4, t4, after_lhu_misaligned, overlap_store_str)
+  // Read a conflicting line, then check the write-through data after refill.
+  lw t4, 256(s6)
+  lw t4, 0(s6)
+  RVTEST_SIGUPD(x2, x5, x4, t4, after_lhu_misaligned, overlap_store_str)
+  lw t4, 4(s6)
+  RVTEST_SIGUPD(x2, x5, x4, t4, after_lhu_misaligned, partial_store_str)
+
+  expect_trap sh_misaligned, after_sh_misaligned
+sh_misaligned:
+  sh x0, 3(s6)
+after_sh_misaligned:
+  lw t4, 0(s6)
+  RVTEST_SIGUPD(x2, x5, x4, t4, sh_misaligned, partial_store_str)
+
   li s5, 0x60000000
+  expect_trap sb_unmapped, after_sb_unmapped
+sb_unmapped:
+  sb x0, 1(s5)                 // Odd byte address: access fault, not misalignment.
+after_sb_unmapped:
   expect_trap lb_unmapped, after_lb_unmapped
 lb_unmapped:
   lb s4, 1(s5)                 // Odd byte address: access fault, not misalignment.
@@ -155,11 +191,17 @@ subword_word:    .word 0
 return_status_str: .asciz "MIE/MPIE after mret"
 older_store_str:   .asciz "older committed store survives"
 forwarded_load_str: .asciz "subword load after a word store"
+partial_store_str: .asciz "subword store preserves neighboring bytes"
+overlap_store_str: .asciz "newest overlapping store supplies each byte"
 unchanged_rd_str:  .asciz "faulting instruction leaves rd unchanged"
 readonly_read_str: .asciz "zero-mask read of mhartid"
 mcause_str:        .asciz "trap mcause"
 mepc_str:          .asciz "trap mepc minus expected PC"
 mtval_str:         .asciz "trap mtval"
 trap_status_str:   .asciz "MIE/MPIE on trap entry"
+  .balign 256
+subword_store_word: .word 0x11223344, 0x55667788
+  .balign 256
+  .word 0
 RVTEST_DATA_END
 RVTEST_SIG_SETUP
