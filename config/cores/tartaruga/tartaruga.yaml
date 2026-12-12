@@ -5,18 +5,20 @@ $schema: config_schema.json#
 kind: architecture configuration
 type: fully configured
 name: tartaruga
-description: Reference ISA for instruction-level testing of the Tartaruga subset
+description: Reference ISA for instruction and machine-trap testing of Tartaruga
 implemented_extensions:
   - { name: I, version: "= 2.1" }
   - { name: Zmmul, version: "= 1.0.0" }
-  # UDB defines MXLEN via Sm; privileged tests are disabled in test_config.yaml.
+  - { name: Zicsr, version: "= 2.0.0" }
   - { name: Sm, version: "= 1.12.0" }
 params:
-  # Reference machine-mode parameters required by UDB; not DUT capabilities.
   MXLEN: 32
   NON_STANDARD_EXTENSION_IMPLEMENTED: false
   WFI_FINITE: true
   WFI_U_MODE: false
+  MEI_INTR_IMPL: false
+  MSI_INTR_IMPL: false
+  MTI_INTR_IMPL: false
   PRECISE_SYNCHRONOUS_EXCEPTIONS: true
   TRAP_ON_ECALL_FROM_M: true
   TRAP_ON_EBREAK: true

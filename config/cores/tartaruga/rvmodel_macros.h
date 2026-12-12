@@ -2,7 +2,7 @@
 #ifndef _RVMODEL_MACROS_H
 #define _RVMODEL_MACROS_H
 
-// The core has no privileged boot state or trap handler.
+// The simulator starts in M-mode. Tests that need a trap handler install it.
 #define RVMODEL_BOOT_TO_MMODE
 #define RVMODEL_DATA_SECTION
 // The detailed report requires subword loads and stores.

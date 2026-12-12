@@ -43,7 +43,7 @@
     },
     "xtval_nonzero": {
       "illegal_instruction": true,
-      "software_breakpoint": false,
+      "software_breakpoint": true,
       "hardware_breakpoint": false,
       "load_address_misaligned": true,
       "load_access_fault": true,
@@ -202,9 +202,9 @@
     },
     "interrupts": {
       "machine": {
-        "software": { "supported": true },
-        "external": { "supported": true },
-        "timer": { "supported": true }
+        "software": { "supported": false },
+        "external": { "supported": false },
+        "timer": { "supported": false }
       }
     },
     "event_selectors": [],
@@ -212,7 +212,7 @@
     "simple_interrupt_generator": { "supported": true, "base": 1342963712 },
     "clock_frequency": 1000000000,
     "instructions_per_tick": 2,
-    "wfi_is_nop": false,
+    "wfi_is_nop": true,
     "wfi_available_to_user_mode": false,
     "max_time_to_wait": 200
   },
@@ -325,7 +325,7 @@
     "Zicfiss": { "supported": false },
     "Zicond": { "supported": false },
     "Zicntr": { "supported": false },
-    "Zicsr": { "supported": false },
+    "Zicsr": { "supported": true },
     "Zifencei": { "supported": false },
     "Zihintntl": { "supported": false },
     "Zihintpause": { "supported": false },
