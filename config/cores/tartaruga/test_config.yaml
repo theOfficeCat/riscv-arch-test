@@ -1,0 +1,22 @@
+# SPDX-License-Identifier: Apache-2.0
+name: tartaruga
+compiler_exe: riscv64-unknown-elf-gcc
+objdump_exe: riscv64-unknown-elf-objdump
+ref_model_exe: sail_riscv_sim
+udb_config: tartaruga.yaml
+linker_script: link.ld
+dut_include_dir: .
+include_priv_tests: false
+# I and Zmmul describe the reference ISA used to compute expected results.
+# The DUT only implements aligned word memory accesses and low-word MUL.
+exclude_test_files:
+  - "rv32i/I/I-fence-*.S"
+  - "rv32i/I/I-lb-*.S"
+  - "rv32i/I/I-lbu-*.S"
+  - "rv32i/I/I-lh-*.S"
+  - "rv32i/I/I-lhu-*.S"
+  - "rv32i/I/I-sb-*.S"
+  - "rv32i/I/I-sh-*.S"
+  - "rv32i/Zmmul/Zmmul-mulh-*.S"
+  - "rv32i/Zmmul/Zmmul-mulhsu-*.S"
+  - "rv32i/Zmmul/Zmmul-mulhu-*.S"

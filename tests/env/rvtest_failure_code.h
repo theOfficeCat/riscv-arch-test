@@ -380,6 +380,21 @@
 
     # for the rest of this code, DEFAULT_LINK_REG contains return address of jal from the failure, DEFAULT_TEMP_REG points to scratch space
     failedtest_saveregs:
+    #ifdef RVMODEL_RV32_BASIC_FAILURE_REPORT
+        # Report the mismatch label without decoding instructions or formatting values.
+        lw x9, REGWIDTH(DEFAULT_LINK_REG)
+        LA(a0, failstr)
+        call rvmodel_io_write_str
+        LA(a0, testnamestr)
+        call rvmodel_io_write_str
+        mv a0, x9
+        call rvmodel_io_write_str
+        LA(a0, newlinestr)
+        call rvmodel_io_write_str
+        LA(a0, endstr)
+        call rvmodel_io_write_str
+        j rvmodel_halt_fail
+    #endif
         # x1 has already been saved by all entry points
         SREG x2, 16(DEFAULT_TEMP_REG)
         SREG x3, 24(DEFAULT_TEMP_REG)

@@ -10,6 +10,7 @@
 import re
 from collections import Counter
 from collections.abc import Sequence
+from fnmatch import fnmatchcase
 from pathlib import Path
 
 from rich import print as rprint
@@ -106,11 +107,14 @@ def select_tests(
     *,
     include_priv_tests: bool = True,
     enable_experimental_extensions: bool = False,
+    exclude_test_files: Sequence[str] = (),
 ) -> dict[str, TestMetadata]:
     """Select tests that match the DUT configuration."""
     selected_tests: dict[str, TestMetadata] = {}
     for test_name, test_metadata in test_dict.items():
         if harts < test_metadata.min_harts:
+            continue
+        if any(fnmatchcase(test_name, pattern) for pattern in exclude_test_files):
             continue
         # Skip privileged tests if disabled
         if not include_priv_tests and _requires_extension_from(test_metadata.required_extensions, PRIV_EXTENSIONS):
@@ -224,6 +228,7 @@ def prepare_configs_and_select_tests(
             harts=config.harts,
             include_priv_tests=config.include_priv_tests,
             enable_experimental_extensions=enable_experimental_extensions,
+            exclude_test_files=config.exclude_test_files,
         )
         if certificate:
             certificate_tests = filter_tests_by_certificate(selected_tests, certificate)

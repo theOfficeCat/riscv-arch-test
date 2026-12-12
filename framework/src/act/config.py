@@ -55,6 +55,7 @@ class Config(BaseModel):
     ref_model_type: RefModelType  # Inferred from ref_model_exe by model validator
     include_priv_tests: bool = True
     harts: int = Field(default=1, ge=1)
+    exclude_test_files: tuple[str, ...] = ()
 
     model_config = {"frozen": True}
 
