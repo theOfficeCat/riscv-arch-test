@@ -8,7 +8,7 @@
 # MARCH: rv32i_zicsr
 ##### END_TEST_CONFIG #####
 
-#define SIGUPD_COUNT 54
+#define SIGUPD_COUNT 71
 #include "riscv_arch_test.h"
 
 // Each trap contributes mcause, mepc relative to the expected PC, mtval, and
@@ -70,7 +70,40 @@ after_store_misaligned:
   lw t1, 0(s3)
   RVTEST_SIGUPD(x2, x5, x4, t1, store_misaligned, older_store_str)
 
+  LA(s6, subword_word)
+  // Each subword load immediately follows a word store to the same word.
+  LI(t1, 0x80f17f01)
+  sw t1, 0(s6)
+  lb t2, 3(s6)
+  RVTEST_SIGUPD(x2, x5, x4, t2, after_store_misaligned, forwarded_load_str)
+  LI(t1, 0x915a7e02)
+  sw t1, 0(s6)
+  lbu t2, 3(s6)
+  RVTEST_SIGUPD(x2, x5, x4, t2, after_store_misaligned, forwarded_load_str)
+  LI(t1, 0x83244c03)
+  sw t1, 0(s6)
+  lh t2, 2(s6)
+  RVTEST_SIGUPD(x2, x5, x4, t2, after_store_misaligned, forwarded_load_str)
+  LI(t1, 0x95465b04)
+  sw t1, 0(s6)
+  lhu t2, 2(s6)
+  RVTEST_SIGUPD(x2, x5, x4, t2, after_store_misaligned, forwarded_load_str)
+
+  expect_trap lh_misaligned, after_lh_misaligned
+lh_misaligned:
+  lh s4, 1(s6)
+after_lh_misaligned:
+  expect_trap lhu_misaligned, after_lhu_misaligned
+lhu_misaligned:
+  lhu s4, 3(s6)
+after_lhu_misaligned:
+  RVTEST_SIGUPD(x2, x5, x4, s4, lhu_misaligned, unchanged_rd_str)
+
   li s5, 0x60000000
+  expect_trap lb_unmapped, after_lb_unmapped
+lb_unmapped:
+  lb s4, 1(s5)                 // Odd byte address: access fault, not misalignment.
+after_lb_unmapped:
   expect_trap load_unmapped, after_load_unmapped
 load_unmapped:
   lw s4, 0(s5)
@@ -118,8 +151,10 @@ RVTEST_CODE_END
 RVTEST_DATA_BEGIN
   .balign 4
 scratch_word:    .word 0
+subword_word:    .word 0
 return_status_str: .asciz "MIE/MPIE after mret"
 older_store_str:   .asciz "older committed store survives"
+forwarded_load_str: .asciz "subword load after a word store"
 unchanged_rd_str:  .asciz "faulting instruction leaves rd unchanged"
 readonly_read_str: .asciz "zero-mask read of mhartid"
 mcause_str:        .asciz "trap mcause"

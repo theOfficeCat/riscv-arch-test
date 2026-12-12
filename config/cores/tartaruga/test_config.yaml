@@ -10,14 +10,10 @@ include_priv_tests: true
 # The DUT uses a dedicated machine-trap test, independent of the upstream
 # privileged harness (which requires instructions outside the DUT subset).
 # I and Zmmul describe the reference ISA used to compute expected results.
-# The DUT only implements aligned word memory accesses and low-word MUL.
+# The DUT implements byte/halfword/word loads, word stores, and low-word MUL.
 exclude_test_files:
   - "priv/*"
   - "rv32i/I/I-fence-*.S"
-  - "rv32i/I/I-lb-*.S"
-  - "rv32i/I/I-lbu-*.S"
-  - "rv32i/I/I-lh-*.S"
-  - "rv32i/I/I-lhu-*.S"
   - "rv32i/I/I-sb-*.S"
   - "rv32i/I/I-sh-*.S"
   - "rv32i/Zmmul/Zmmul-mulh-*.S"
